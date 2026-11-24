@@ -1,16 +1,11 @@
 import { Form, useNavigate } from 'react-router';
 import { useState } from 'react';
 
-export default function ResourceForm({
-  initialData,
-  isEditing,
-  isSubmitting,
-}) {
+export default function ResourceForm({ initialData, isEditing, isSubmitting  }) {
   const [formData, setFormData] = useState(initialData);
-
   const navigate = useNavigate();
 
-  function handleChange(e) {
+   function handleChange(e) {
     const { name, value, type, checked } = e.target;
 
     setFormData((prev) => ({
@@ -19,16 +14,16 @@ export default function ResourceForm({
     }));
   }
 
-  function handleReset() {
-    if (isEditing) {
-      navigate('/admin');
-    } else {
-      setFormData(initialData);
-    }
+  function handleReset (){
+    console.log(isEditing);
+    if (isEditing)
+    navigate ('/admin');
+    else
+    setFormData(initialData);
   }
 
   return (
-    <Form method="post" className="space-y-4">
+    <Form method= "post" className="space-y-4">
       <div className="space-y-1">
         <label htmlFor="title" className="block text-sm font-medium text-gray-700">
           Title
@@ -131,12 +126,20 @@ export default function ResourceForm({
         />
         Open now
       </label>
+      
 
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={handleReset}
+       <div className="flex gap-2">
+        {/* <NavLink
+          to="/admin"
           className="rounded border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+        >
+          {isEditing ? 'Clear' : 'Reset'}
+        </NavLink> */}
+
+        <button
+          
+          className="rounded bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
+          onClick={handleReset}
         >
           {isEditing ? 'Clear' : 'Reset'}
         </button>
@@ -156,3 +159,5 @@ export default function ResourceForm({
     </Form>
   );
 }
+  
+  

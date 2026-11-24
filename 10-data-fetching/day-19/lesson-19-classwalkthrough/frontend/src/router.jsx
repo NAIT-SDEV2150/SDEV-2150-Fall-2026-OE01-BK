@@ -1,33 +1,32 @@
-// import
-//import { BrowserRouter } from "react-router";
-import { redirect } from "react-router";
-
+// import required files or libs for router configuration
 import App from './App';
 import ResourceDirectoryPage from './pages/ResourceDirectoryPage';
 import AdminPage from './pages/AdminPage';
-import { createBrowserRouter } from "react-router";
-import RouteErrorBoundary from "./components/layout/RoutErrorBoundary";
-const API_BASE_URL = 'http://localhost:3000';
+import {
+  createBrowserRouter,
+} from 'react-router';
+import { redirect } from 'react-router';
 
+const API_BASE_URL = 'http://localhost:3000';
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <App/>,
-       children: [
+    element: <App />,
+    children: [
       {
         index: true,
-        element: <ResourceDirectoryPage/>,
+        element: <ResourceDirectoryPage />,
         loader: resourceDirectoryLoader,
       },
       {
         path: 'admin',
-        element: <AdminPage/> ,
+        element: <AdminPage />,
         loader: adminLoader,
         action: adminAction,
       },
       {
         path: 'admin/:resourceId',
-        element: <AdminPage/>,
+        element: <AdminPage />,
         loader: adminLoader,
         action: adminAction,
       },
@@ -37,8 +36,12 @@ export const router = createBrowserRouter([
 
 
 
-/// LOADING
-// simple fetch methods
+// configure router, load data, handle mutations
+
+// helper methods
+//const API_BASE_URL = 'http://localhost:3000';
+
+// fetch all resources
 async function fetchResources() {
   const res = await fetch(`${API_BASE_URL}/resources`);
 
@@ -48,6 +51,8 @@ async function fetchResources() {
 
   return res.json();
 }
+
+// fetch a resource with given id
 
 async function fetchResourceById(resourceId) {
   const res = await fetch(`${API_BASE_URL}/resources/${resourceId}`);
@@ -59,12 +64,14 @@ async function fetchResourceById(resourceId) {
   return res.json();
 }
 
-// loader methods to use fetch methods
+// add loader method for Directory page
+
 export async function resourceDirectoryLoader() {
   const resources = await fetchResources();
   return { resources };
 }
 
+// loader method for admin page
 export async function adminLoader({ params }) {
   const resources = await fetchResources();
 
@@ -85,7 +92,9 @@ export async function adminLoader({ params }) {
   };
 }
 
-/// Action
+// add action method to deal with create and update
+
+
 
 export async function adminAction({ request, params }) {
   const formData = await request.formData();
@@ -123,4 +132,3 @@ export async function adminAction({ request, params }) {
 
   return redirect(`/admin/${savedResource.id}`);
 }
-

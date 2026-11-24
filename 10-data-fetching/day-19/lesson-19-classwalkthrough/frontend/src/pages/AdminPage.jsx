@@ -1,72 +1,97 @@
-// import { useState } from 'react';
+import { useNavigate, NavLink} from 'react-router';
 
-// import { useResources } from '../hooks/useResources';
-import { NavLink, useLoaderData, useNavigation } from 'react-router';
-
+//import { useResources } from '../hooks/useResources';
 import Card from '../components/ui/Card';
-
 import ResourceForm from '../components/ResourceForm';
+import { useLoaderData } from 'react-router';
+
+// Now that the form has been moved into its own component, we can define a constant
+// for the default form data.
+const EMPTY_FORM_DATA = {
+  title: '',
+  category: '',
+  summary: '',
+  location: '',
+  hours: '',
+  contact: '',
+  virtual: false,
+  openNow: false,
+};
 
 export default function AdminPage() {
-  // const [formData, setFormData] = useState({
-  //   title: 'Study Group',
-  //   category: 'Wellness',
-  //   summary: 'Some summary of the resource.',
-  //   location: 'NAIT Campus',
-  //   hours: 'Mon-Fri 08:00-13:00',
-  //   contact: 'study@nait.ca',
-  //   virtual: false,
-  //   openNow: false,
-  // });
+ // const { resourceId } = useParams();
 
-  const { resources, selectedResource, resourceId } = useLoaderData();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === 'submitting';
+ // react router data mode , transition state of router: idle, loading, submitting your data
 
-  const initialFormData = selectedResource
-    ? {
-      title: selectedResource.title,
-      category: selectedResource.category,
-      summary: selectedResource.summary,
-      location: selectedResource.location,
-      hours: selectedResource.hours,
-      contact: selectedResource.contact,
-      virtual: selectedResource.virtual,
-      openNow: selectedResource.openNow,
-    }
-    : {
-      title: '',
-      category: '',
-      summary: '',
-      location: '',
-      hours: '',
-      contact: '',
-      virtual: false,
-      openNow: false,
-    };
+  const navigate = useNavigate();
+  const isSubmitting = navigate.state === 'submitting';
 
-  // const { resources, addResource, isLoading, error, refetch } = useResources();
 
-  // async function handleCreateResource(e) {
+
+  //const { resources, isLoading, error, refetch } = useResources();
+  const {resources, selectedResource, resourceId }= useLoaderData();
+  console.log(resourceId);
+
+  // We no longer require a useEffect to track the current resource. Instead, we 
+  // can derive it directly from the URL param and the list of resources. If the 
+  // resourceId param is present, we find the corresponding resource from the list.
+  // If it's not present, selectedResource will be null, which indicates that we're
+  // creating a new resource rather than editing an existing one.
+
+  // Track the current resource based on the URL param. If no resourceId is present, 
+  // selectedResource will be null..
+  // const selectedResource = resourceId
+  //   ? resources.find((item) => item.id === resourceId)
+  //   : null;
+
+  // Set the initial form data based on the current resource. If it's not null, use 
+  // the resource's data. Otherwise, use the empty form data.
+  const initialFormData = selectedResource ? {
+    title: selectedResource.title,
+    category: selectedResource.category,
+    summary: selectedResource.summary,
+    location: selectedResource.location,
+    hours: selectedResource.hours,
+    contact: selectedResource.contact,
+    virtual: selectedResource.virtual,
+    openNow: selectedResource.openNow,
+  } : EMPTY_FORM_DATA;
+
+  // function handleEditStart(resource) {
+  //   navigate(`/admin/${resource.id}`);
+  // }
+
+  // async function handleCreateResource(e, formData) {
+  //   e.preventDefault();
   //   e.preventDefault();
 
-  // Added as student exercise solution
-  // addResource(formData);
+  //   const isEditing = Boolean(resourceId);
+  //   const url = isEditing
+  //     ? `http://localhost:3000/resources/${resourceId}`
+  //     : 'http://localhost:3000/resources';
 
-  // const res = await fetch('http://localhost:3000/resources', {
-  //   method: 'POST',
-  //   headers: {
-  //     'Content-Type': 'application/json',
-  //   },
-  //   body: JSON.stringify(formData),
-  // });
+  //   const method = isEditing ? 'PUT' : 'POST';
 
-  // if (!res.ok) {
-  //   throw new Error('Could not create resource');
+  //   const res = await fetch(url, {
+  //     method,
+  //     headers: {
+  //       'Content-Type': 'application/json',
+  //     },
+  //     body: JSON.stringify(formData),
+  //   });
+
+  //   if (!res.ok) {
+  //     throw new Error(`Could not ${isEditing ? 'update' : 'create'} resource`);
+  //   }
+
+  //   const savedResource = await res.json();
+  //   await refetch();
+
+  //   navigate(`/admin/${savedResource.id}`);
   // }
 
-  // refetch();
-  // }
+  // Determine if we're in editing mode based on the presence of the resourceId param.
+  const isEditing = Boolean(resourceId);
 
   return (
     <>
@@ -77,71 +102,22 @@ export default function AdminPage() {
         </p>
       </div>
 
-      {/* {isLoading && <p>Loading resources...</p>}
-
-      {error && (
-        <div className="alert alert-error">
-          <span>{error.message}</span>
-          <button className="btn btn-sm" onClick={refetch}>Try again</button>
-        </div>
-      )} */}
+      
 
       <section className="md:col-span-3 lg:col-span-3">
         <Card title="Resource Form">
           <div className="card-body">
-            <ResourceForm
-              key={resourceId ?? 'new'}
-              initialData={initialFormData}
-              isEditing={Boolean(resourceId)}
-              isSubmitting={isSubmitting}
-            />
-            {/* <Form method="post" className="space-y-4">
-              <div className="space-y-1">
-                <label htmlFor="title" className="block text-sm font-medium text-gray-700">
-                  Title
-                </label>
-                <input
-                  id="title"
-                  name="title"
-                  type="text"
-                  className="w-full rounded border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200"
-                  defaultValue={selectedResource?.title ?? ''}
-                  placeholder="Resource title"
-                />
-              </div>
+            
 
-              <hr className="border-gray-200" />
-
-              <div className="flex gap-2">
-                <NavLink
-                  to="/admin"
-                  className="rounded border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                // onClick={() => setFormData({
-                //   title: '',
-                //   category: '',
-                //   summary: '',
-                //   location: '',
-                //   hours: '',
-                //   contact: '',
-                //   virtual: false,
-                //   openNow: false,
-                // })}
-                >
-                  Reset
-                </NavLink>
-                <button
-                  type="submit"
-                  className="rounded bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting
-                    ? 'Saving...'
-                    : resourceId
-                      ? 'Update Resource'
-                      : 'Add Resource'}
-                </button>
-              </div>
-            </Form> */}
+            {/* Update to make use of the ResourceForm component */}
+            {(!resourceId || selectedResource) && (
+              <ResourceForm
+                key={resourceId ?? 'new'}
+                initialData={initialFormData}
+                isEditing={isEditing}
+                isSubmitting={isSubmitting}
+              />
+            )}
           </div>
         </Card>
       </section>
@@ -152,16 +128,15 @@ export default function AdminPage() {
             <ul className="space-y-2">
               {resources.map((resource) => (
                 <li key={resource.id}>
-                  {/* <p className="font-semibold">{resource.title}</p>
-                  <p className="text-sm text-base-content/70">{resource.category}</p> */}
-                  <NavLink
+                   <NavLink
                     to={`/admin/${resource.id}`}
                     className={({ isActive }) =>
                       `block rounded border p-3 ${isActive ? 'border-sky-500 bg-sky-50' : 'border-gray-200'}`
                     }
                   >
-                    <p className="font-semibold">{resource.title}</p>
-                    <p className="text-sm text-base-content/70">{resource.category}</p>
+
+                  <p className="font-semibold">{resource.title}</p>
+                  <p className="text-sm text-base-content/70">{resource.category}</p>
                   </NavLink>
                 </li>
               ))}
